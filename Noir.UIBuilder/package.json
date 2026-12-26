@@ -1,0 +1,11 @@
+{
+  "name": "com.noir.uibuilder",
+  "version": "1.0.0",
+  "displayName": "Noir UI Builder",
+  "description": "Builds uGUI hierarchies from JSON files. Requires Noir Color Palette 0.3.0+.",
+  "unity": "6000.0",
+  "dependencies": {
+    "com.unity.ugui": "2.0.0",
+    "com.unity.nuget.newtonsoft-json": "3.2.1"
+  }
+}

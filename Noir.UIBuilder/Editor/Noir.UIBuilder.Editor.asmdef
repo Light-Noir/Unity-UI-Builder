@@ -1,0 +1,7 @@
+{
+  "name": "Noir.UIBuilder.Editor",
+  "rootNamespace": "Noir.UIBuilder",
+  "references": ["Noir.UIBuilder", "Noir.ColorPalette.Editor", "UnityEngine.UI", "Unity.TextMeshPro"],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": true
+}

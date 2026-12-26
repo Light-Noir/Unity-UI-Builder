@@ -1,0 +1,139 @@
+{
+  "version": 1,
+  "designSize": [
+    1920,
+    1080
+  ],
+  "root": {
+    "id": "menu",
+    "name": "MainMenu",
+    "children": [
+      {
+        "id": "bg",
+        "name": "Background",
+        "image": {
+          "color": "background"
+        }
+      },
+      {
+        "id": "title",
+        "name": "Title",
+        "rect": {
+          "anchor": "top",
+          "pos": [
+            0,
+            -120
+          ],
+          "size": [
+            1200,
+            160
+          ]
+        },
+        "text": {
+          "value": "MY GAME",
+          "color": "text.title",
+          "style": "title"
+        }
+      },
+      {
+        "id": "buttons",
+        "name": "Buttons",
+        "rect": {
+          "anchor": "center",
+          "pos": [
+            0,
+            -80
+          ],
+          "size": [
+            440,
+            380
+          ]
+        },
+        "layout": {
+          "type": "vertical",
+          "spacing": 24
+        },
+        "children": [
+          {
+            "id": "play",
+            "name": "PlayButton",
+            "rect": {
+              "anchor": "center",
+              "size": [
+                440,
+                110
+              ]
+            },
+            "image": {
+              "color": "button.primary"
+            },
+            "button": {},
+            "children": [
+              {
+                "id": "play.label",
+                "name": "Label",
+                "text": {
+                  "value": "Play",
+                  "color": "text.button",
+                  "style": "button"
+                }
+              }
+            ]
+          },
+          {
+            "id": "options",
+            "name": "OptionsButton",
+            "rect": {
+              "anchor": "center",
+              "size": [
+                440,
+                110
+              ]
+            },
+            "image": {
+              "color": "button.primary"
+            },
+            "button": {},
+            "children": [
+              {
+                "id": "options.label",
+                "name": "Label",
+                "text": {
+                  "value": "Options",
+                  "color": "text.button",
+                  "style": "button"
+                }
+              }
+            ]
+          },
+          {
+            "id": "quit",
+            "name": "QuitButton",
+            "rect": {
+              "anchor": "center",
+              "size": [
+                440,
+                110
+              ]
+            },
+            "image": {
+              "color": "button.primary"
+            },
+            "button": {},
+            "children": [
+              {
+                "id": "quit.label",
+                "name": "Label",
+                "text": {
+                  "value": "Quit",
+                  "color": "text.button",
+                  "style": "button"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": ["version", "root"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 1 },
+    "designSize": { "$ref": "#/definitions/pair" },
+    "prefab": { "type": "string", "pattern": "^Assets/.+\\.prefab$" },
+    "canvas": { "type": "object" },
+    "dependencies": { "type": "array" },
+    "theme": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "colors": { "type": "object", "additionalProperties": { "type": "object", "required": ["hex"], "properties": { "name": { "type": "string" }, "hex": { "type": "string" } } } },
+        "textStyles": { "type": "object", "additionalProperties": { "type": "number" } }
+      }
+    },
+    "root": { "$ref": "#/definitions/element" }
+  },
+  "definitions": {
+    "pair": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+    "sides": { "type": "array", "items": { "type": "number" }, "minItems": 4, "maxItems": 4 },
+    "element": {
+      "type": "object",
+      "required": ["id"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string" },
+        "active": { "type": "boolean" },
+        "rect": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "anchor": { "enum": ["topLeft", "top", "topRight", "left", "center", "right", "bottomLeft", "bottom", "bottomRight", "stretch", "custom"] },
+            "pos": { "$ref": "#/definitions/pair" }, "size": { "$ref": "#/definitions/pair" },
+            "margin": { "$ref": "#/definitions/sides" },
+            "min": { "$ref": "#/definitions/pair" }, "max": { "$ref": "#/definitions/pair" }, "pivot": { "$ref": "#/definitions/pair" }
+          }
+        },
+        "image": { "type": "object", "additionalProperties": false, "properties": { "color": { "type": "string" }, "sprite": { "type": "string" }, "type": { "enum": ["Simple", "Sliced", "Tiled", "Filled"] }, "ppuMultiplier": { "type": "number" }, "raycast": { "type": "boolean" } } },
+        "text": {
+          "type": "object", "additionalProperties": false,
+          "properties": { "value": { "type": "string" }, "color": { "type": "string" }, "style": { "type": "string" }, "size": { "type": "number" }, "font": { "type": "string" }, "align": { "type": "string" }, "raycast": { "type": "boolean" } }
+        },
+        "button": { "type": "object", "additionalProperties": false },
+        "layout": {
+          "type": "object", "required": ["type"], "additionalProperties": false,
+          "properties": { "type": { "enum": ["vertical", "horizontal", "grid"] }, "spacing": {}, "padding": { "$ref": "#/definitions/sides" }, "align": { "type": "string" },
+            "controlSize": { "type": "array", "items": { "type": "boolean" } }, "expand": { "type": "array", "items": { "type": "boolean" } },
+            "cellSize": { "$ref": "#/definitions/pair" }, "constraint": { "enum": ["columns", "rows"] }, "count": { "type": "integer" } }
+        },
+        "components": {
+          "type": "array",
+          "items": { "type": "object", "required": ["type"], "additionalProperties": false, "properties": { "type": { "type": "string" }, "set": { "type": "object" } } }
+        },
+        "children": { "type": "array", "items": { "$ref": "#/definitions/element" } }
+      }
+    }
+  }
+}
