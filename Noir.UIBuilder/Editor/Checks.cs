@@ -54,8 +54,21 @@ namespace Noir.UIBuilder
                     var behind = new List<Image>(); // hierarchy order is draw order
                     foreach (Graphic graphic in copy.GetComponentsInChildren<Graphic>())
                     {
-                        if (graphic is Image image) behind.Add(image);
+                        if (graphic.color.a < .01f) Report($"{Name(graphic)} is fully transparent");
+                        if (graphic is Image image)
+                        {
+                            if (image.GetComponent<Selectable>() != null && image.sprite == null && image.color.a > .99f
+                                && Background(Bounds(image).center, behind, out Color under)
+                                && Ratio(image.color, under) < 1.5f)
+                                Report($"{Name(image)} barely stands out from its background");
+                            behind.Add(image);
+                        }
                         if (!(graphic is TMP_Text text)) continue;
+                        if (text.font == null)
+                        {
+                            Report($"{Name(text)} has no font. Import TMP Essential Resources");
+                            continue;
+                        }
 
                         Rect box = Bounds(text);
                         Vector2 need = text.GetPreferredValues(text.text, box.width, 0);
@@ -89,7 +102,18 @@ namespace Noir.UIBuilder
         private static void CheckContrast(TMP_Text text, Vector2 point, List<Image> behind,
             System.Action<string> report)
         {
-            Color background = Color.black;
+            if (text.color.a < .01f || !Background(point, behind, out Color background)) return;
+
+            float ratio = Ratio(Color.Lerp(background, text.color, text.color.a), background);
+            float wanted = text.fontSize >= 48 ? 3f : 4.5f;
+            if (ratio < wanted)
+                report($"{Name(text)} is hard to read (contrast {ratio:0.0}, aim for {wanted})");
+        }
+
+        // The solid color under a point, if it can be known.
+        private static bool Background(Vector2 point, List<Image> behind, out Color background)
+        {
+            background = Color.black;
             bool known = false;
             foreach (Image image in behind)
             {
@@ -99,14 +123,13 @@ namespace Noir.UIBuilder
                 else if (c.a > .99f) { background = c; known = true; }
                 else if (known) background = Color.Lerp(background, c, c.a);
             }
-            if (!known) return;
+            return known;
+        }
 
-            float a = Luminance(Color.Lerp(background, text.color, text.color.a)) + .05f;
-            float b = Luminance(background) + .05f;
-            float ratio = Mathf.Max(a, b) / Mathf.Min(a, b);
-            float wanted = text.fontSize >= 48 ? 3f : 4.5f;
-            if (ratio < wanted)
-                report($"{Name(text)} is hard to read (contrast {ratio:0.0}, aim for {wanted})");
+        private static float Ratio(Color first, Color second)
+        {
+            float a = Luminance(first) + .05f, b = Luminance(second) + .05f;
+            return Mathf.Max(a, b) / Mathf.Min(a, b);
         }
 
         private static float Luminance(Color color)

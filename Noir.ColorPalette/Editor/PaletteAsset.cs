@@ -31,6 +31,10 @@ namespace Noir.ColorPalette
                 if (c == null || (!string.IsNullOrEmpty(c.id) && seen.Add(c.id)))
                     continue;
 
+                // The Inspector's "+" leaves a new color fully transparent.
+                if (string.IsNullOrEmpty(c.id) && c.color == default(Color))
+                    c.color = Color.white;
+
                 c.id = Guid.NewGuid().ToString("N");
                 seen.Add(c.id);
                 changed = true;

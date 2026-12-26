@@ -1,7 +1,7 @@
 
 {
   "name": "com.noir.colorpalette",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "displayName": "Noir Color Palette",
   "description": "A reusable color palette management tool for the Unity Editor.",
   "unity": "6000.0"
