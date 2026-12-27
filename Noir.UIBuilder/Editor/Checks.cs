@@ -71,7 +71,9 @@ namespace Noir.UIBuilder
                         }
 
                         Rect box = Bounds(text);
-                        Vector2 need = text.GetPreferredValues(text.text, box.width, 0);
+                        Vector2 need = text.textWrappingMode == TextWrappingModes.NoWrap
+                            ? text.GetPreferredValues(text.text)
+                            : text.GetPreferredValues(text.text, box.width, 0);
                         if (need.x > box.width + 1 || need.y > box.height + 1)
                             Report($"{Name(text)}: the text doesn't fit its box");
                         if (text.GetComponentInParent<Selectable>() == null) CheckEdges(text);

@@ -42,7 +42,7 @@
         "image": { "type": "object", "additionalProperties": false, "properties": { "color": { "type": "string" }, "sprite": { "type": "string" }, "type": { "enum": ["Simple", "Sliced", "Tiled", "Filled"] }, "ppuMultiplier": { "type": "number" }, "raycast": { "type": "boolean" } } },
         "text": {
           "type": "object", "additionalProperties": false,
-          "properties": { "value": { "type": "string" }, "color": { "type": "string" }, "style": { "type": "string" }, "size": { "type": "number" }, "font": { "type": "string" }, "align": { "type": "string" }, "raycast": { "type": "boolean" } }
+          "properties": { "value": { "type": "string" }, "color": { "type": "string" }, "style": { "type": "string" }, "size": { "type": "number" }, "font": { "type": "string" }, "align": { "type": "string" }, "raycast": { "type": "boolean" }, "rtl": { "type": "boolean" }, "wrap": { "type": "boolean" } }
         },
         "button": { "type": "object", "additionalProperties": false },
         "layout": {

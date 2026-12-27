@@ -36,12 +36,15 @@ A page is one JSON file for Unity uGUI. Follow these rules and the schema at the
 - "image": "type" (Simple, Sliced, Tiled, Filled), "ppuMultiplier", "raycast". "text": "raycast". Turn raycast off on decoration.
 - "layout": "type" vertical, horizontal or grid; "align" (MiddleCenter, UpperLeft...). Lines: "controlSize" and "expand" as [width, height]. Grid: "cellSize", "spacing" [x, y], "constraint" columns or rows, "count".
 
+- Right-to-left text (Persian, Arabic): "rtl": true, with "value" as normally typed letters, never shaped glyphs. Needs RTLTMPro. "wrap": false keeps text on one line.
+
 ## Other components and references
 Any component goes in "components". "set" uses Unity's serialized names. Values: "#id" for an element, an asset path (or "path::subAsset") for sprites, ScriptableObjects and prefabs, and lists of either.
 - Fit content: {"type": "UnityEngine.UI.ContentSizeFitter", "set": {"m_VerticalFit": 2}} (2 = preferred size)
 - Scroll view: {"type": "UnityEngine.UI.ScrollRect", "set": {"m_Content": "#content", "m_Viewport": "#viewport", "m_Horizontal": false}}; the viewport has {"type": "UnityEngine.UI.RectMask2D"}. Content uses anchor "custom", min [0,1], max [1,1], pivot [0.5,1].
 - Input field: {"type": "TMPro.TMP_InputField", "set": {"m_TextViewport": "#textArea", "m_TextComponent": "#inputText", "m_Placeholder": "#placeholder", "m_TargetGraphic": "#inputBox"}}
 - Your script: {"type": "MyGame.ShopView", "set": {"rowPrefab": "Assets/UI/Row.prefab", "avatars": "Assets/Data/Avatars.asset"}}
+- Scene object: "@Parent/Child" (full hierarchy path). It is linked on Apply only if the field is empty and exactly one object matches. Use only paths the user gave you.
 - Only use asset paths and script or field names the user gave you.
 
 ## Schema
@@ -90,7 +93,7 @@ Any component goes in "components". "set" uses Unity's serialized names. Values:
         "image": { "type": "object", "additionalProperties": false, "properties": { "color": { "type": "string" }, "sprite": { "type": "string" }, "type": { "enum": ["Simple", "Sliced", "Tiled", "Filled"] }, "ppuMultiplier": { "type": "number" }, "raycast": { "type": "boolean" } } },
         "text": {
           "type": "object", "additionalProperties": false,
-          "properties": { "value": { "type": "string" }, "color": { "type": "string" }, "style": { "type": "string" }, "size": { "type": "number" }, "font": { "type": "string" }, "align": { "type": "string" }, "raycast": { "type": "boolean" } }
+          "properties": { "value": { "type": "string" }, "color": { "type": "string" }, "style": { "type": "string" }, "size": { "type": "number" }, "font": { "type": "string" }, "align": { "type": "string" }, "raycast": { "type": "boolean" }, "rtl": { "type": "boolean" }, "wrap": { "type": "boolean" } }
         },
         "button": { "type": "object", "additionalProperties": false },
         "layout": {

@@ -1,6 +1,6 @@
 {
   "name": "com.noir.uibuilder",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "displayName": "Noir UI Builder",
   "description": "Builds uGUI hierarchies from JSON files. Requires Noir Color Palette 0.3.0+.",
   "unity": "6000.0",

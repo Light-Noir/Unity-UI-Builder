@@ -59,7 +59,8 @@ namespace Noir.UIBuilder
         public static List<string> Check(JObject doc, GameObject ui)
         {
             var notes = new List<string>();
-            foreach (JToken dependency in doc["dependencies"] ?? new JArray())
+            var all = (doc["dependencies"] as JArray ?? new JArray()).Concat(SceneLinks(doc["root"]));
+            foreach (JToken dependency in all.ToList())
             {
                 JToken from = dependency["from"], to = dependency["to"];
                 string field = (string)dependency["field"];
@@ -104,6 +105,47 @@ namespace Noir.UIBuilder
         private static string Describe(JToken end) =>
             $"{(string)end["id"] ?? (string)end["object"]} ({((string)end["type"]).Split('.').Last()})";
 
+        private static bool IsA(Type type, string name)
+        {
+            for (; type != null; type = type.BaseType)
+                if (type.FullName == name) return true;
+            return false;
+        }
+
+        // Turns "@Path/To/Object" values in "set" into connections.
+        private static IEnumerable<JObject> SceneLinks(JToken element)
+        {
+            if (element == null) yield break;
+            foreach (JToken component in element["components"] ?? new JArray())
+            foreach (JProperty p in (component["set"] as JObject ?? new JObject()).Properties())
+            {
+                bool list = p.Value is JArray;
+                JToken[] values = list ? p.Value.ToArray() : new[] { p.Value };
+                for (int i = 0; i < values.Length; i++)
+                {
+                    string value = values[i].Type == JTokenType.String ? (string)values[i] : "";
+                    if (!value.StartsWith("@")) continue;
+
+                    Type owner = TypeCache.GetTypesDerivedFrom<Component>()
+                        .FirstOrDefault(t => t.FullName == (string)component["type"]);
+                    Type field = owner == null ? null : Builder.FieldType(owner, p.Name);
+                    if (field != null && list)
+                        field = field.IsArray ? field.GetElementType() : field.GetGenericArguments().FirstOrDefault();
+                    if (field == null || !typeof(UnityEngine.Object).IsAssignableFrom(field)) continue;
+
+                    yield return new JObject
+                    {
+                        ["from"] = new JObject { ["id"] = element["id"], ["type"] = component["type"] },
+                        ["field"] = list ? $"{p.Name}.Array.data[{i}]" : p.Name,
+                        ["to"] = new JObject { ["object"] = value.Substring(1), ["type"] = field.FullName }
+                    };
+                }
+            }
+            foreach (JToken child in element["children"] ?? new JArray())
+            foreach (JObject link in SceneLinks(child))
+                yield return link;
+        }
+
         // Exact path and type only. It never guesses between look-alikes.
         private static UnityEngine.Object Find(JToken end, GameObject ui, out string problem)
         {
@@ -135,9 +177,9 @@ namespace Noir.UIBuilder
             }
 
             string typeName = (string)end["type"];
-            if (typeName == typeof(GameObject).FullName) return go;
+            if (typeName == typeof(GameObject).FullName || typeName == typeof(UnityEngine.Object).FullName) return go;
             Component component = go.GetComponents<Component>()
-                .FirstOrDefault(c => c != null && c.GetType().FullName == typeName);
+                .FirstOrDefault(c => c != null && IsA(c.GetType(), typeName));
             if (component == null) problem = $"{go.name} has no {typeName}";
             return component;
         }

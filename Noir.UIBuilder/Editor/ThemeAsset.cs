@@ -1,5 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Newtonsoft.Json.Linq;
 using Noir.ColorPalette;
 using TMPro;
 using UnityEditor;
@@ -97,4 +100,82 @@ namespace Noir.UIBuilder
                 colorId.stringValue = palette.colors[picked].id;
         }
     }
+
+    [CustomEditor(typeof(ThemeAsset))]
+    internal sealed class ThemeAssetEditor : UnityEditor.Editor
+    {
+        public override void OnInspectorGUI()
+        {
+            DrawDefaultInspector();
+            if (!GUILayout.Button("Remove unused roles and styles")) return;
+            RemoveUnused((ThemeAsset)target);
+            GUIUtility.ExitGUI();
+        }
+
+        // Used = named by any UI file or built UI in the project.
+        private static void RemoveUnused(ThemeAsset theme)
+        {
+            var colors = new HashSet<string>();
+            var styles = new HashSet<string>();
+
+            foreach (string guid in AssetDatabase.FindAssets("t:TextAsset", new[] { "Assets" }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                if (!path.EndsWith(".json")) continue;
+                try
+                {
+                    JObject doc = JObject.Parse(File.ReadAllText(path));
+                    if (doc["version"] != null && doc["root"] is JObject root) Collect(root, colors, styles);
+                }
+                catch (Newtonsoft.Json.JsonException) { } // some other kind of JSON
+            }
+
+            var elements = Resources.FindObjectsOfTypeAll<NoirUIElement>().ToList(); // open scenes
+            foreach (string guid in AssetDatabase.FindAssets("t:Prefab", new[] { "Assets" }))
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid));
+                if (prefab != null) elements.AddRange(prefab.GetComponentsInChildren<NoirUIElement>(true));
+            }
+            foreach (NoirUIElement e in elements)
+                if (!string.IsNullOrEmpty(e.spec)) Collect(JObject.Parse(e.spec), colors, styles);
+
+            var unused = theme.colors.Where(x => !colors.Contains(x.role)).Select(x => "color " + x.role)
+                .Concat(theme.textStyles.Where(x => !styles.Contains(x.name)).Select(x => "style " + x.name))
+                .ToList();
+            if (unused.Count == 0)
+            {
+                EditorUtility.DisplayDialog("Theme cleanup", "Everything in this theme is used.", "OK");
+                return;
+            }
+            if (!EditorUtility.DisplayDialog($"Remove {unused.Count} unused entries?",
+                    string.Join("\n", unused.Take(30)) + (unused.Count > 30 ? "\n..." : "") +
+                    "\n\nNot checked: your own code, and closed scenes with UI that isn't a prefab.",
+                    "Remove", "Cancel"))
+                return;
+
+            Undo.RecordObject(theme, "Remove unused theme entries");
+            theme.colors.RemoveAll(x => !colors.Contains(x.role));
+            theme.textStyles.RemoveAll(x => !styles.Contains(x.name));
+            EditorUtility.SetDirty(theme);
+            AssetDatabase.SaveAssets();
+        }
+
+        private static void Collect(JToken element, HashSet<string> colors, HashSet<string> styles)
+        {
+            void Add(HashSet<string> set, JToken token)
+            {
+                if (token != null && token.Type == JTokenType.String) set.Add((string)token);
+            }
+
+            Add(colors, element["image"]?["color"]);
+            Add(colors, element["text"]?["color"]);
+            Add(styles, element["text"]?["style"]);
+            foreach (JToken component in element["components"] ?? new JArray())
+                if (component["set"] is JObject values)
+                    foreach (JProperty p in values.Properties()) Add(colors, p.Value);
+            foreach (JToken child in element["children"] ?? new JArray())
+                Collect(child, colors, styles);
+        }
+    }
+
 }

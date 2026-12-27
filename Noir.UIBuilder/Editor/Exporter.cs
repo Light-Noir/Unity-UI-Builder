@@ -173,7 +173,7 @@ namespace Noir.UIBuilder
             {
                 var data = new JObject
                 {
-                    ["value"] = label.text, ["color"] = Role(label.color, "text"), ["align"] = label.alignment.ToString()
+                    ["value"] = Rtl.GetText(label), ["color"] = Role(label.color, "text"), ["align"] = label.alignment.ToString()
                 };
                 TextStyle style = theme.textStyles.Find(s => Mathf.Approximately(s.size, label.fontSize)
                     && (s.font != null ? s.font : theme.font) == label.font);
@@ -184,6 +184,8 @@ namespace Noir.UIBuilder
                     if (label.font != null && label.font != theme.font) data["font"] = AssetDatabase.GetAssetPath(label.font);
                 }
                 data["raycast"] = label.raycastTarget;
+                data["wrap"] = label.textWrappingMode != TextWrappingModes.NoWrap;
+                if (Rtl.Is(label)) data["rtl"] = true;
                 node["text"] = data;
             }
 

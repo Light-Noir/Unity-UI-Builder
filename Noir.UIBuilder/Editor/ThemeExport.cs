@@ -41,7 +41,7 @@ namespace Noir.UIBuilder
                 string kind = graphic is TMP_Text ? "text" : graphic.GetComponent<Button>() ? "button" : "image";
                 counts.TryGetValue(kind, out int number);
                 counts[kind] = ++number;
-                var color = new PaletteColor { colorName = $"{kind}.{number}", color = graphic.color };
+                var color = new PaletteColor { id = Guid.NewGuid().ToString("N"), colorName = $"{kind}.{number}", color = graphic.color };
                 palette.colors.Add(color);
                 palette.EnsureIds();
                 theme.colors.Add(new ColorRole(color.colorName) { colorId = color.id });

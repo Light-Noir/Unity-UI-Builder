@@ -46,7 +46,7 @@ namespace Noir.UIBuilder
                 if (theme.TryGetColor(role, out _)) continue; // yours stays
 
                 PaletteColor entry = palette.colors.Find(c => c.colorName == name && c.color == color);
-                if (entry == null) palette.colors.Add(entry = new PaletteColor { colorName = name, color = color });
+                if (entry == null) palette.colors.Add(entry = new PaletteColor { id = Guid.NewGuid().ToString("N"), colorName = name, color = color });
                 palette.EnsureIds();
 
                 ColorRole link = theme.colors.Find(c => c.role == role);

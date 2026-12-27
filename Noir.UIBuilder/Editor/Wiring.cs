@@ -102,7 +102,7 @@ namespace Noir.UIBuilder
         }
 
         // The declared type of a serialized field, including private ones in base classes.
-        private static Type FieldType(Type type, string path)
+        internal static Type FieldType(Type type, string path)
         {
             const BindingFlags Flags = BindingFlags.Instance | BindingFlags.Public
                                        | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
@@ -117,4 +117,26 @@ namespace Noir.UIBuilder
             return type;
         }
     }
+
+    /// <summary>RTLTMPro support without a hard dependency on the package.</summary>
+    internal static class Rtl
+    {
+        public static Type Type => TypeCache.GetTypesDerivedFrom<TMPro.TextMeshProUGUI>()
+            .FirstOrDefault(t => t.FullName == "RTLTMPro.RTLTextMeshPro");
+
+        public static bool Is(Component c) => Type != null && Type.IsInstanceOfType(c);
+
+        // Use RTLTMPro's own property: in some versions it hides TMP's, so TMP_Text would skip shaping.
+        public static void SetText(TMPro.TMP_Text label, string value)
+        {
+            if (!Is(label)) label.text = value;
+            else Type.GetProperty("text", BindingFlags.Instance | BindingFlags.Public | BindingFlags.DeclaredOnly)
+                .SetValue(label, value);
+        }
+
+        // The letters as typed, not the shaped glyphs.
+        public static string GetText(TMPro.TMP_Text label) =>
+            Is(label) ? (string)Type.GetProperty("OriginalText").GetValue(label) : label.text;
+    }
+
 }

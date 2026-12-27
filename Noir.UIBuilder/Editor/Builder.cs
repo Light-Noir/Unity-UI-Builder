@@ -394,10 +394,27 @@ namespace Noir.UIBuilder
 
         private void ApplyText(GameObject go, JObject data, JObject old)
         {
-            CheckKeys(data, "value", "color", "style", "size", "font", "align", "raycast");
-            var label = GetOrAdd<TextMeshProUGUI>(go, out bool fresh);
-            if (fresh) label.raycastTarget = false;
-            if (Changed(old, data, "value", fresh)) label.text = (string)data["value"] ?? "";
+            CheckKeys(data, "value", "color", "style", "size", "font", "align", "raycast", "rtl", "wrap");
+            bool rtl = (bool?)data["rtl"] ?? false;
+            var label = go.GetComponent<TextMeshProUGUI>();
+            // Only swap the component when the file itself changes "rtl".
+            if (label != null && Has(old, data, "rtl") && Changed(old, data, "rtl", false) && Rtl.Is(label) != rtl)
+            {
+                Remove(label);
+                label = null;
+            }
+            bool fresh = label == null;
+            if (fresh)
+            {
+                if (!rtl) label = Add<TextMeshProUGUI>(go);
+                else if (Rtl.Type == null) throw Fail("\"rtl\" needs the RTLTMPro package");
+                else label = (TextMeshProUGUI)(undo ? Undo.AddComponent(go, Rtl.Type) : go.AddComponent(Rtl.Type));
+                label.raycastTarget = false;
+            }
+            if (Changed(old, data, "value", fresh) || Changed(old, data, "rtl", fresh))
+                Rtl.SetText(label, (string)data["value"] ?? "");
+            if (Has(old, data, "wrap") && Changed(old, data, "wrap", fresh))
+                label.textWrappingMode = (bool?)data["wrap"] ?? true ? TextWrappingModes.Normal : TextWrappingModes.NoWrap;
             if (Changed(old, data, "color", fresh)) label.color = ThemeColor((string)data["color"]);
 
             if (Changed(old, data, "style", fresh) || Changed(old, data, "size", fresh)
@@ -511,6 +528,10 @@ namespace Noir.UIBuilder
                 SerializedProperty target = serialized.FindProperty(value.Name)
                                             ?? serialized.FindProperty($"<{value.Name}>k__BackingField")
                                             ?? throw Fail($"{type.Name} has no property \"{value.Name}\"");
+                // "@path" points at a scene object. It's linked on the scene copy after Apply.
+                bool sceneLink = (value.Value is JArray items ? items.ToArray() : new[] { value.Value })
+                    .Any(v => v.Type == JTokenType.String && ((string)v).StartsWith("@"));
+                if (sceneLink && target.propertyType != SerializedPropertyType.String) continue;
                 bool changed = Changed(oldSet, set, value.Name, fresh);
                 if (IsLink(target, value.Value))
                 {
